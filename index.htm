@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logowanie - UPC</title>
+    <link rel="icon" href="https://i.postimg.cc/Bn9m76Gj/UPC-logo-svg.png" type="image/x-icon">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            background-color: white;
+        }
+
+        .main-container {
+            width: 800px;
+            padding: 20px;
+        }
+
+        /* En-tête avec les logos */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-left-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* IMAGE DE GAUCHE AGRANDIE ICI */
+        .logo-left-img { max-height: 150px; } 
+        .logo-right { max-height: 60px; }
+
+        /* Formulaire */
+        .form-container {
+            margin-top: 30px;
+            color: #555;
+        }
+
+        .instructions {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .label {
+            width: 150px;
+            font-size: 14px;
+        }
+
+        input[type="text"], input[type="password"] {
+            border: 1px solid #7a7a7a;
+            padding: 3px;
+            width: 150px;
+        }
+
+        .btn-container {
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background-color: #8f8880;
+            color: white;
+            border: 1px solid #666;
+            padding: 2px 15px;
+            cursor: pointer;
+            font-size: 12px;
+            border-radius: 5px;
+        }
+
+        /* Bloc d'info gris */
+        .info-box {
+            background-color: #eef1ee;
+            border: 1px solid #ccc;
+            padding: 10px;
+            font-size: 12px;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        /* Session style */
+        .session-info {
+            margin-top: 30px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        /* Classes pour la simulation de lenteur */
+        .hidden-element {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="header">
+            <div class="logo-left-container">
+                <img src="https://i.postimg.cc/6QDJMKzp/upc-cableposte-i-ptt-nederlish.png" alt="UPC Logo" id="el1" class="logo-left-img hidden-element">
+            </div>
+            <img src="https://i.postimg.cc/hvY9dCKP/chello.png" alt="Chello Logo" id="el2" class="logo-right hidden-element">
+        </div>
+
+        <div id="dynamic-content">
+            <div id="login-form" class="form-container">
+                <p class="instructions hidden-element" id="el3">Aby się połączyć, wpisz swoją nazwę użytkownika i hasło.</p>
+                
+                <div class="form-row hidden-element" id="el4">
+                    <div class="label">sid lub nazwa użytkownika</div>
+                    <input type="text">
+                </div>
+                
+                <div class="form-row hidden-element" id="el5">
+                    <div class="label">hasło</div>
+                    <input type="password">
+                </div>
+
+                <div class="btn-container hidden-element" id="el6">
+                    <button class="btn" onclick="connect()">połączenie</button>
+                </div>
+
+                <div class="info-box hidden-element" id="el7">
+                    Zapomniałeś hasła? Sprawdź swoją umowę UPC.<br>
+                    identyfikator cid i unikalny identyfikator referencyjny danego klienta.
+                </div>
+            </div>
+
+            <div id="session-page" class="hidden-element">
+                <h2 id="sl1" class="hidden-element">Czas połączenia</h2>
+                <div id="timer" class="hidden-element">00:00:00</div>
+                
+                <div class="session-info hidden-element" id="sl2">
+                    <p><strong>Stan linii:</strong> Aktywny</p>
+                    <p><strong>Prędkość:</strong> 500 Mb/s</p>
+                    <p><strong>Adres IP:</strong> 192.168.1.54</p>
+                </div>
+
+                <div class="btn-container hidden-element" id="sl3">
+                    <button class="btn" onclick="disconnect()">rozłącza</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval;
+        let seconds = 0;
+        const delay = 1000; // 1 seconde de délai
+
+        function showElements(elements) {
+            elements.forEach((id, index) => {
+                setTimeout(() => {
+                    document.getElementById(id).style.display = 'block';
+                }, (index + 1) * delay);
+            });
+        }
+
+        // Lancement de l'apparition lente au chargement
+        window.onload = function() {
+            showElements(['el1', 'el2', 'el3', 'el4', 'el5', 'el6', 'el7']);
+        };
+
+        function connect() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('session-page').style.display = 'block';
+            
+            showElements(['sl1', 'timer', 'sl2', 'sl3']);
+            
+            startTimer();
+        }
+
+        function disconnect() {
+            clearInterval(timerInterval);
+            seconds = 0;
+            document.getElementById('timer').innerText = "00:00:00";
+            document.title = "Logowanie - UPC";
+            
+            document.getElementById('session-page').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            
+            // Re-cacher pour re-simuler la lenteur
+            const elements = ['sl1', 'timer', 'sl2', 'sl3', 'el3', 'el4', 'el5', 'el6', 'el7'];
+            elements.forEach(id => document.getElementById(id).style.display = 'none');
+            showElements(['el3', 'el4', 'el5', 'el6', 'el7']);
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                let hrs = Math.floor(seconds / 3600);
+                let mins = Math.floor((seconds - (hrs * 3600)) / 60);
+                let secs = seconds % 60;
+                let timeString = (hrs < 10 ? "0" + hrs : hrs) + ":" + (mins < 10 ? "0" + mins : mins) + ":" + (secs < 10 ? "0" + secs : secs);
+                document.getElementById('timer').innerText = timeString;
+                document.title = timeString + " - UPC Session";
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
